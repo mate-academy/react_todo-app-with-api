@@ -2,19 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames';
 import { createTodo, deleteTodo, getTodos, updateTodo } from './api';
 import { Todo } from './types';
-import { UserWarning } from './UserWarning';
 
 type Filter = 'all' | 'active' | 'completed';
 
-const getUserId = () => {
-  try {
-    return JSON.parse(localStorage.getItem('user') || '{}').id || 0;
-  } catch {
-    return 0;
-  }
-};
-
-const USER_ID = getUserId();
+const USER_ID = 3;
 
 const TodoApp: React.FC<{ userId: number }> = ({ userId }) => {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -411,9 +402,5 @@ const TodoApp: React.FC<{ userId: number }> = ({ userId }) => {
 };
 
 export const App: React.FC = () => {
-  if (!USER_ID) {
-    return <UserWarning />;
-  }
-
   return <TodoApp userId={USER_ID} />;
 };
