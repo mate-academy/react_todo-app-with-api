@@ -59,14 +59,6 @@ const TodoApp: React.FC<{ userId: number }> = ({ userId }) => {
     );
   };
 
-  export const App: React.FC = () => {
-    if (!USER_ID) {
-      return <UserWarning />;
-    }
-
-    return <TodoApp userId={USER_ID} />;
-  };
-
   const visibleTodos = todos.filter(todo => {
     if (filter === 'active') {
       return !todo.completed;
@@ -416,4 +408,12 @@ const TodoApp: React.FC<{ userId: number }> = ({ userId }) => {
       </div>
     </section>
   );
+};
+
+export const App: React.FC = () => {
+  if (!USER_ID) {
+    return <UserWarning />;
+  }
+
+  return <TodoApp userId={USER_ID} />;
 };
