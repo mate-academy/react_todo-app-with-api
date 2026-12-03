@@ -37,39 +37,44 @@ export const Footer: React.FC<Props> = ({
   status,
   onStatusChange,
   onClearCompleted,
-}) => (
-  <footer className="todoapp__footer" data-cy="Footer">
-    <span className="todo-count" data-cy="TodosCounter">
-      {activeCount} items left
-    </span>
+}) => {
+  const handleFilterClick =
+    (newStatus: Status) => (event: React.MouseEvent<HTMLAnchorElement>) => {
+      event.preventDefault();
+      onStatusChange(newStatus);
+    };
 
-    <nav className="filter" data-cy="Filter">
-      {FILTER_LINKS.map(link => (
-        <a
-          key={link.status}
-          href={link.href}
-          className={classNames('filter__link', {
-            selected: status === link.status,
-          })}
-          data-cy={link.cy}
-          onClick={event => {
-            event.preventDefault();
-            onStatusChange(link.status);
-          }}
-        >
-          {link.label}
-        </a>
-      ))}
-    </nav>
+  return (
+    <footer className="todoapp__footer" data-cy="Footer">
+      <span className="todo-count" data-cy="TodosCounter">
+        {activeCount} items left
+      </span>
 
-    <button
-      type="button"
-      className="todoapp__clear-completed"
-      data-cy="ClearCompletedButton"
-      disabled={!hasCompleted}
-      onClick={onClearCompleted}
-    >
-      Clear completed
-    </button>
-  </footer>
-);
+      <nav className="filter" data-cy="Filter">
+        {FILTER_LINKS.map(link => (
+          <a
+            key={link.status}
+            href={link.href}
+            className={classNames('filter__link', {
+              selected: status === link.status,
+            })}
+            data-cy={link.cy}
+            onClick={handleFilterClick(link.status)}
+          >
+            {link.label}
+          </a>
+        ))}
+      </nav>
+
+      <button
+        type="button"
+        className="todoapp__clear-completed"
+        data-cy="ClearCompletedButton"
+        disabled={!hasCompleted}
+        onClick={onClearCompleted}
+      >
+        Clear completed
+      </button>
+    </footer>
+  );
+};

@@ -32,7 +32,7 @@ export const Header: React.FC<Props> = ({
             active: allCompleted
 
           })}
-        data-cy='ToogleAllButton'
+        data-cy='ToggleAllButton'
         onClick={onToggleAll}
       />
     )}

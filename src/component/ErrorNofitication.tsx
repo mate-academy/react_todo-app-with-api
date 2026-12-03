@@ -20,7 +20,7 @@ export const ErrorNotification: React.FC<Props> = ({
     )}
   >
     <button
-      data-cy='GideErrorButton'
+      data-cy='HideErrorButton'
       type="button"
       className="delete"
       onClick={onClose}
