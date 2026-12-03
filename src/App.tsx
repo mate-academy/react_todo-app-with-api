@@ -1,7 +1,6 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import classNames from 'classnames';
 import { UserWarning } from './UserWarning';
 import {
   USER_ID,
@@ -11,54 +10,13 @@ import {
   updateTodo,
 } from './api/todos';
 import { Todo } from './types/Todo';
-import { TodoItem } from './component/TodoItems';
-
-enum Status {
-  All = 'all',
-  Active = 'active',
-  Completed = 'completed',
-}
-
-enum ErrorMessage {
-  None = '',
-  Load = 'Unable to load todos',
-  EmptyTitle = 'Title should not be empty',
-  Add = 'Unable to add a todo',
-  Delete = 'Unable to delete a todo',
-  Update = 'Unable to update a todo',
-}
-
-const FILTER_LINKS: {
-  status: Status;
-  label: string;
-  href: string;
-  cy: string;
-}[] = [
-  { status: Status.All, label: 'All', href: '#/', cy: 'FilterLinkAll' },
-  {
-    status: Status.Active,
-    label: 'Active',
-    href: '#/active',
-    cy: 'FilterLinkActive',
-  },
-  {
-    status: Status.Completed,
-    label: 'Completed',
-    href: '#/completed',
-    cy: 'FilterLinkCompleted',
-  },
-];
-
-function filterTodos(todos: Todo[], status: Status): Todo[] {
-  switch (status) {
-    case Status.Active:
-      return todos.filter(todo => !todo.completed);
-    case Status.Completed:
-      return todos.filter(todo => todo.completed);
-    default:
-      return todos;
-  }
-}
+import { Status } from './types/Status';
+import { ErrorMessage } from './types/ErrorMessage';
+import { filterTodos } from './utils/filterTodos';
+import { Header } from './component/Header';
+import { TodoList } from './component/TodoList';
+import { Footer } from './component/Footer';
+import { ErrorNotification } from './component/ErrorNofitication';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -221,101 +179,41 @@ export const App: React.FC = () => {
       <h1 className="todoapp__title">todos</h1>
 
       <div className="todoapp__content">
-        <header className="todoapp__header">
-          {todos.length > 0 && (
-            <button
-              type="button"
-              className={classNames('todoapp__toggle-all', {
-                active: allCompleted,
-              })}
-              data-cy="ToggleAllButton"
-              onClick={handleToggleAll}
-            />
-          )}
+        <Header
+          hasTodos={todos.length > 0}
+          allCompleted={allCompleted}
+          title={title}
+          isSubmitting={isSubmitting}
+          inputRef={inputRef}
+          onTitleChange={setTitle}
+          onSubmit={handleSubmit}
+          onToggleAll={handleToggleAll}
+        />
 
-          <form onSubmit={handleSubmit}>
-            <input
-              data-cy="NewTodoField"
-              type="text"
-              className="todoapp__new-todo"
-              placeholder="What needs to be done?"
-              ref={inputRef}
-              value={title}
-              disabled={isSubmitting}
-              onChange={event => setTitle(event.target.value)}
-            />
-          </form>
-        </header>
-
-        <section className="todoapp__main" data-cy="TodoList">
-          {visibleTodos.map(todo => (
-            <TodoItem
-              key={todo.id}
-              todo={todo}
-              isLoading={loadingIds.includes(todo.id)}
-              onDelete={handleDelete}
-              onToggle={handleToggle}
-              onRename={handleRename}
-            />
-          ))}
-
-          {tempTodo && <TodoItem todo={tempTodo} isLoading />}
-        </section>
+        <TodoList
+          todos={visibleTodos}
+          tempTodo={tempTodo}
+          loadingIds={loadingIds}
+          onDelete={handleDelete}
+          onToggle={handleToggle}
+          onRename={handleRename}
+        />
 
         {todos.length > 0 && (
-          <footer className="todoapp__footer" data-cy="Footer">
-            <span className="todo-count" data-cy="TodosCounter">
-              {activeCount} items left
-            </span>
-
-            <nav className="filter" data-cy="Filter">
-              {FILTER_LINKS.map(link => (
-                <a
-                  key={link.status}
-                  href={link.href}
-                  className={classNames('filter__link', {
-                    selected: status === link.status,
-                  })}
-                  data-cy={link.cy}
-                  onClick={event => {
-                    event.preventDefault();
-                    setStatus(link.status);
-                  }}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <button
-              type="button"
-              className="todoapp__clear-completed"
-              data-cy="ClearCompletedButton"
-              disabled={!hasCompleted}
-              onClick={handleClearCompleted}
-            >
-              Clear completed
-            </button>
-          </footer>
+          <Footer
+            activeCount={activeCount}
+            hasCompleted={hasCompleted}
+            status={status}
+            onStatusChange={setStatus}
+            onClearCompleted={handleClearCompleted}
+          />
         )}
       </div>
 
-      {/* The notification is always rendered; `hidden` hides it smoothly */}
-      <div
-        data-cy="ErrorNotification"
-        className={classNames(
-          'notification is-danger is-light has-text-weight-normal',
-          { hidden: !errorMessage },
-        )}
-      >
-        <button
-          data-cy="HideErrorButton"
-          type="button"
-          className="delete"
-          onClick={() => setErrorMessage(ErrorMessage.None)}
-        />
-        {errorMessage}
-      </div>
+      <ErrorNotification
+        errorMessage={errorMessage}
+        onClose={() => setErrorMessage(ErrorMessage.None)}
+      />
     </div>
   );
 };
