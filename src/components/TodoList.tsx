@@ -5,13 +5,19 @@ import { TodoItem } from './TodoItem';
 type Props = {
   todos: Todo[];
   deletingTodoIds: number[];
+  updatingTodoIds: number[];
   onDelete: (todoId: number) => void;
+  onToggle: (todo: Todo) => void;
+  onRename: (todo: Todo, title: string) => void;
 };
 
 export const TodoList: React.FC<Props> = ({
   todos,
   deletingTodoIds,
+  updatingTodoIds,
   onDelete,
+  onToggle,
+  onRename,
 }) => {
   return (
     <section className="todoapp__main">
@@ -19,8 +25,13 @@ export const TodoList: React.FC<Props> = ({
         <TodoItem
           key={todo.id}
           todo={todo}
-          isLoading={deletingTodoIds.includes(todo.id)}
+          isLoading={
+            deletingTodoIds.includes(todo.id) ||
+            updatingTodoIds.includes(todo.id)
+          }
           onDelete={onDelete}
+          onToggle={onToggle}
+          onRename={onRename}
         />
       ))}
     </section>
