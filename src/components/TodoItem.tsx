@@ -92,10 +92,7 @@ export const TodoItem: React.FC<Props> = ({
         data-cy="TodoStatus"
       />
 
-      <label
-        className="todo__status-label"
-        htmlFor={`todo-status-${todo.id}`}
-      >
+      <label className="todo__status-label" htmlFor={`todo-status-${todo.id}`}>
         <span className="visually-hidden">Mark todo as completed</span>
       </label>
 
