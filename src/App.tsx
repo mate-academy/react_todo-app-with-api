@@ -117,9 +117,7 @@ export const App: React.FC = () => {
     try {
       await deleteTodo(todoId);
 
-      setTodos(currentTodos =>
-        currentTodos.filter(todo => todo.id !== todoId),
-      );
+      setTodos(currentTodos => currentTodos.filter(todo => todo.id !== todoId));
 
       return true;
     } catch {
@@ -127,9 +125,7 @@ export const App: React.FC = () => {
 
       return false;
     } finally {
-      setDeletingTodoIds(currentIds =>
-        currentIds.filter(id => id !== todoId),
-      );
+      setDeletingTodoIds(currentIds => currentIds.filter(id => id !== todoId));
 
       setTimeout(() => newTodoInput.current?.focus(), 0);
     }
@@ -151,16 +147,11 @@ export const App: React.FC = () => {
     } catch {
       showError('Unable to update a todo');
     } finally {
-      setUpdatingTodoIds(currentIds =>
-        currentIds.filter(id => id !== todo.id),
-      );
+      setUpdatingTodoIds(currentIds => currentIds.filter(id => id !== todo.id));
     }
   };
 
-  const handleRename = async (
-    todo: Todo,
-    title: string,
-  ): Promise<boolean> => {
+  const handleRename = async (todo: Todo, title: string): Promise<boolean> => {
     setUpdatingTodoIds(currentIds => [...currentIds, todo.id]);
 
     try {
@@ -178,9 +169,7 @@ export const App: React.FC = () => {
 
       return false;
     } finally {
-      setUpdatingTodoIds(currentIds =>
-        currentIds.filter(id => id !== todo.id),
-      );
+      setUpdatingTodoIds(currentIds => currentIds.filter(id => id !== todo.id));
     }
   };
 
@@ -188,9 +177,7 @@ export const App: React.FC = () => {
     const allCompleted = todos.every(todo => todo.completed);
     const newStatus = !allCompleted;
 
-    const todosToUpdate = todos.filter(
-      todo => todo.completed !== newStatus,
-    );
+    const todosToUpdate = todos.filter(todo => todo.completed !== newStatus);
 
     if (todosToUpdate.length === 0) {
       return;
@@ -202,16 +189,12 @@ export const App: React.FC = () => {
     ]);
 
     const results = await Promise.allSettled(
-      todosToUpdate.map(todo =>
-        updateTodo(todo.id, { completed: newStatus }),
-      ),
+      todosToUpdate.map(todo => updateTodo(todo.id, { completed: newStatus })),
     );
 
     setTodos(currentTodos =>
       currentTodos.map(todo => {
-        const index = todosToUpdate.findIndex(
-          item => item.id === todo.id,
-        );
+        const index = todosToUpdate.findIndex(item => item.id === todo.id);
 
         if (index === -1 || results[index].status === 'rejected') {
           return todo;
@@ -222,9 +205,7 @@ export const App: React.FC = () => {
     );
 
     setUpdatingTodoIds(currentIds =>
-      currentIds.filter(
-        id => !todosToUpdate.some(todo => todo.id === id),
-      ),
+      currentIds.filter(id => !todosToUpdate.some(todo => todo.id === id)),
     );
 
     if (results.some(result => result.status === 'rejected')) {
@@ -253,15 +234,11 @@ export const App: React.FC = () => {
       .map(todo => todo.id);
 
     setTodos(currentTodos =>
-      currentTodos.filter(
-        todo => !successfullyDeletedIds.includes(todo.id),
-      ),
+      currentTodos.filter(todo => !successfullyDeletedIds.includes(todo.id)),
     );
 
     setDeletingTodoIds(currentIds =>
-      currentIds.filter(
-        id => !completedTodos.some(todo => todo.id === id),
-      ),
+      currentIds.filter(id => !completedTodos.some(todo => todo.id === id)),
     );
 
     if (results.some(result => result.status === 'rejected')) {
