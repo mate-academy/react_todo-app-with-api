@@ -6,9 +6,9 @@ type Props = {
   todos: Todo[];
   deletingTodoIds: number[];
   updatingTodoIds: number[];
-  onDelete: (todoId: number) => void;
+  onDelete: (todoId: number) => Promise<boolean>;
   onToggle: (todo: Todo) => void;
-  onRename: (todo: Todo, title: string) => void;
+  onRename: (todo: Todo, title: string) => Promise<boolean>;
 };
 
 export const TodoList: React.FC<Props> = ({
