@@ -166,8 +166,10 @@ export const App: React.FC = () => {
   const handleRename = (todo: Todo, title: string) =>
     saveTodoChanges(todo.id, { title });
 
-  const handleCompleteAll = async () => {
-    notCompletedTodos.forEach(todo => handleUpdate(todo));
+  const handleCompleteAll = () => {
+    const todosToToggle = allCompleted ? completedTodos : notCompletedTodos;
+
+    todosToToggle.forEach(todo => handleUpdate(todo));
   };
 
   const handleClearCompleted = () => {
