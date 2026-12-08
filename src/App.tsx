@@ -187,6 +187,7 @@ export const App: React.FC = () => {
           isAddingTodo={isAddingTodo}
           allCompleted={allCompleted}
           handleCompleteAll={handleCompleteAll}
+          isVisibleToggleAllButton={todos.length !== 0}
         />
 
         {loadingTodo ? (

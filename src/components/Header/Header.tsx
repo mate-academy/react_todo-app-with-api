@@ -9,6 +9,7 @@ type Props = {
   isAddingTodo: boolean;
   allCompleted: boolean;
   handleCompleteAll: () => void;
+  isVisibleToggleAllButton: boolean;
 };
 
 export const Header: React.FC<Props> = ({
@@ -19,15 +20,20 @@ export const Header: React.FC<Props> = ({
   isAddingTodo,
   allCompleted,
   handleCompleteAll,
+  isVisibleToggleAllButton,
 }) => (
   <header className="todoapp__header">
-    <button
-      type="button"
-      className={classNames('todoapp__toggle-all', { active: allCompleted })}
-      data-cy="ToggleAllButton"
-      aria-label="Toggle all todos"
-      onClick={() => handleCompleteAll()}
-    />
+    {isVisibleToggleAllButton ? (
+      <button
+        type="button"
+        className={classNames('todoapp__toggle-all', { active: allCompleted })}
+        data-cy="ToggleAllButton"
+        aria-label="Toggle all todos"
+        onClick={() => handleCompleteAll()}
+      />
+    ) : (
+      ''
+    )}
 
     <form onSubmit={onSubmit}>
       <input
