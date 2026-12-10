@@ -3,25 +3,21 @@ import TodoItem from './TodoItem';
 
 type Props = {
   todos: Todo[];
-  isEdited: boolean;
   onDelete: (todoId: number) => void;
   isDeleting: (todoId: number) => boolean;
   isUpdating: (todoId: number) => boolean;
   onToggle: (todoId: number) => void;
-  onEdit?: (todoId: number, title: string) => void;
-  onEditReset: () => void;
+  onEdit?: (todoId: number, title: string) => Promise<void>;
   tempTodo: Todo | null;
 };
 
 export default function TodoList({
   todos,
-  isEdited,
   onDelete,
   isDeleting,
   isUpdating,
   onToggle,
   onEdit,
-  onEditReset,
   tempTodo,
 }: Props) {
   return (
@@ -34,8 +30,6 @@ export default function TodoList({
           onDelete={onDelete}
           onToggle={onToggle}
           onEdit={onEdit}
-          isEdited={isEdited}
-          onEditReset={onEditReset}
         />
       ))}
 

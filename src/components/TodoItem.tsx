@@ -1,53 +1,52 @@
 /* eslint-disable jsx-a11y/label-has-associated-control */
 import classNames from 'classnames';
 import type { Todo } from '../types/Todo';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 type Props = {
   todo: Todo;
   isLoading: boolean;
-  isEdited?: boolean;
   onDelete?: (todoId: number) => void;
   onToggle?: (todoId: number) => void;
-  onEdit?: (todoId: number, title: string) => void;
-  onEditReset?: () => void;
+  onEdit?: (todoId: number, title: string) => Promise<void>;
 };
 
 export default function TodoItem({
   todo,
   isLoading,
-  isEdited,
   onDelete,
   onToggle,
   onEdit,
-  onEditReset,
 }: Props) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedTitle, setEditedTitle] = useState(todo.title);
 
   const handleSubmitEdit = () => {
-    if (editedTitle === todo.title) {
+    const trimmedTitle = editedTitle.trim();
+
+    if (isLoading) {
+      return;
+    }
+
+    if (trimmedTitle === todo.title) {
       setEditedTitle(todo.title);
       setIsEditing(false);
 
       return;
     }
 
-    if (editedTitle.trim().length === 0) {
+    if (trimmedTitle.length === 0) {
       onDelete?.(todo.id);
 
       return;
     }
 
-    onEdit?.(todo.id, editedTitle.trim());
-  };
-
-  useEffect(() => {
-    if (isEdited) {
-      setIsEditing(false);
-      onEditReset?.();
+    if (onEdit) {
+      onEdit(todo.id, trimmedTitle).then(() => {
+        setIsEditing(false);
+      });
     }
-  }, [isEdited, onEditReset]);
+  };
 
   return (
     <div

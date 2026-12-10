@@ -34,7 +34,6 @@ export const App: React.FC = () => {
   const [tempTodo, setTempTodo] = useState<Todo | null>(null);
   const [deletingTodoIds, setDeletingTodoIds] = useState<number[]>([]);
   const [updatingTodoIds, setUpdatingTodoIds] = useState<number[]>([]);
-  const [isEdited, setIsEdited] = useState(false);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const trimmedTitle = title.trim();
@@ -216,10 +215,9 @@ export const App: React.FC = () => {
   };
 
   const handleEdit = (todoId: number, newTitle: string) => {
-    setIsEdited(false);
     setUpdatingTodoIds(currentTodos => [...currentTodos, todoId]);
 
-    updateTodo(todoId, { title: newTitle })
+    return updateTodo(todoId, { title: newTitle })
       .then(() => {
         setTodos(currentTodos =>
           currentTodos.map(item => {
@@ -230,9 +228,12 @@ export const App: React.FC = () => {
             return item;
           }),
         );
-        setIsEdited(true);
       })
-      .catch(() => setErrorMessage(errorMessages.UPDATE_TODO))
+      .catch(error => {
+        setErrorMessage(errorMessages.UPDATE_TODO);
+        throw error;
+      })
+
       .finally(() => {
         setUpdatingTodoIds(currentIds =>
           currentIds.filter(id => id !== todoId),
@@ -304,8 +305,6 @@ export const App: React.FC = () => {
             tempTodo={tempTodo}
             onToggle={handleToggle}
             onEdit={handleEdit}
-            isEdited={isEdited}
-            onEditReset={() => setIsEdited(false)}
           />
         )}
         {hasTodos && (
