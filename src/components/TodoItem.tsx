@@ -87,10 +87,7 @@ export const TodoItem: React.FC<Props> = ({
       })}
       data-cy="Todo"
     >
-      <label
-        className="todo__status-label"
-        htmlFor={`todo-status-${todo.id}`}
-      >
+      <label className="todo__status-label" htmlFor={`todo-status-${todo.id}`}>
         <input
           id={`todo-status-${todo.id}`}
           type="checkbox"
@@ -99,9 +96,7 @@ export const TodoItem: React.FC<Props> = ({
           onChange={() => onToggle?.(todo)}
           data-cy="TodoStatus"
         />
-        <span className="visually-hidden">
-          Mark todo as completed
-        </span>
+        <span className="visually-hidden">Mark todo as completed</span>
       </label>
 
       {isEditing ? (
