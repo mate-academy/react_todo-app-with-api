@@ -38,6 +38,10 @@ export const TodoItem: React.FC<Props> = ({
   };
 
   const saveTitle = () => {
+    if (isLoading) {
+      return;
+    }
+
     const trimmedTitle = title.trim();
 
     if (!trimmedTitle) {
@@ -83,17 +87,21 @@ export const TodoItem: React.FC<Props> = ({
       })}
       data-cy="Todo"
     >
-      <input
-        id={`todo-status-${todo.id}`}
-        type="checkbox"
-        className="todo__status"
-        checked={todo.completed}
-        onChange={() => onToggle?.(todo)}
-        data-cy="TodoStatus"
-      />
-
-      <label className="todo__status-label" htmlFor={`todo-status-${todo.id}`}>
-        <span className="visually-hidden">Mark todo as completed</span>
+      <label
+        className="todo__status-label"
+        htmlFor={`todo-status-${todo.id}`}
+      >
+        <input
+          id={`todo-status-${todo.id}`}
+          type="checkbox"
+          className="todo__status"
+          checked={todo.completed}
+          onChange={() => onToggle?.(todo)}
+          data-cy="TodoStatus"
+        />
+        <span className="visually-hidden">
+          Mark todo as completed
+        </span>
       </label>
 
       {isEditing ? (
