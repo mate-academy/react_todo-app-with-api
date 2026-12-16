@@ -4,6 +4,7 @@ import React, { useEffect, useState, useRef } from 'react';
 import { UserWarning } from './UserWarning';
 import { Todo } from './types/Todo';
 import { StatusFilter } from './types/StatusFilter';
+import { ErrorMessage } from './types/ErrorMessage';
 import {
   createTodos,
   deleteTodos,
@@ -20,7 +21,7 @@ export const App: React.FC = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const newTodoFieldRef = useRef<HTMLInputElement>(null);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState<ErrorMessage | ''>('');
   const [loadingTodoIds, setLoadingTodoIds] = useState<number[]>([]);
   const [title, setTitle] = useState('');
   const [tempTodo, setTempTodo] = useState<Todo | null>(null);
@@ -39,7 +40,7 @@ export const App: React.FC = () => {
         setTodos(todosFromServer);
       })
       .catch(() => {
-        setErrorMessage('Unable to load todos');
+        setErrorMessage(ErrorMessage.LoadTodos);
       });
   }, []);
 
@@ -80,7 +81,7 @@ export const App: React.FC = () => {
     const normalizedTitle = title.trim();
 
     if (!normalizedTitle) {
-      setErrorMessage('Title should not be empty');
+      setErrorMessage(ErrorMessage.EmptyTitle);
 
       return;
     }
@@ -99,7 +100,7 @@ export const App: React.FC = () => {
         setTitle('');
       })
       .catch(() => {
-        setErrorMessage('Unable to add a todo');
+        setErrorMessage(ErrorMessage.AddTodo);
       })
       .finally(() => {
         setTempTodo(null);
@@ -123,7 +124,7 @@ export const App: React.FC = () => {
         });
       })
       .catch(() => {
-        setErrorMessage('Unable to update a todo');
+        setErrorMessage(ErrorMessage.UpdateTodo);
       })
       .finally(() => {
         setLoadingTodoIds(currentIds =>
@@ -144,7 +145,7 @@ export const App: React.FC = () => {
         );
       })
       .catch(() => {
-        setErrorMessage('Unable to delete a todo');
+        setErrorMessage(ErrorMessage.DeleteTodo);
       })
       .finally(() => {
         setLoadingTodoIds(currentIds => currentIds.filter(id => id !== todoId));
@@ -188,7 +189,7 @@ export const App: React.FC = () => {
     );
 
     if (results.some(result => result.status === 'rejected')) {
-      setErrorMessage('Unable to update a todo');
+      setErrorMessage(ErrorMessage.UpdateTodo);
     }
 
     newTodoFieldRef.current?.focus();
@@ -225,7 +226,7 @@ export const App: React.FC = () => {
           newTodoFieldRef.current?.focus();
         })
         .catch(() => {
-          setErrorMessage('Unable to delete a todo');
+          setErrorMessage(ErrorMessage.DeleteTodo);
         })
         .finally(() => {
           setLoadingTodoIds(currentIds =>
@@ -252,7 +253,7 @@ export const App: React.FC = () => {
         cancelEditing();
       })
       .catch(() => {
-        setErrorMessage('Unable to update a todo');
+        setErrorMessage(ErrorMessage.UpdateTodo);
       })
       .finally(() => {
         setLoadingTodoIds(currentIds =>
@@ -288,7 +289,7 @@ export const App: React.FC = () => {
     );
 
     if (results.some(result => result.status === 'rejected')) {
-      setErrorMessage('Unable to delete a todo');
+      setErrorMessage(ErrorMessage.DeleteTodo);
     }
 
     newTodoFieldRef.current?.focus();
