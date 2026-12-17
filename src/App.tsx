@@ -148,6 +148,7 @@ export const App: React.FC = () => {
       })
       .catch(() => {
         setErrorMessage(ErrorMessage.Update);
+        throw new Error();
       })
       .finally(() => {
         setLoadingTodosIds(current => current.filter(id => id !== todoId));
