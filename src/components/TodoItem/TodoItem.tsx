@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 import { Todo } from '../../types/Todo';
 import { useRef, useState } from 'react';
 
@@ -76,6 +75,7 @@ export const TodoItem = ({
           className="todo__status"
           checked={todo.completed}
           onChange={() => onToggle(todo.id, todo.completed)}
+          aria-label="Mark as completed"
         />
       </label>
 

@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 import { Todo } from '../../types/Todo';
 import { TodoItem } from '../TodoItem/TodoItem';
 
@@ -44,6 +43,7 @@ export const TodoList = ({
               className="todo__status"
               checked={tempTodo.completed}
               onChange={() => onToggle(tempTodo.id, tempTodo.completed)}
+              aria-label="Mark as completed"
             />
           </label>
 
