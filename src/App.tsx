@@ -1,13 +1,8 @@
 /* eslint-disable jsx-a11y/control-has-associated-label */
 import React, { useState, useEffect, useRef } from 'react';
 import { UserWarning } from './UserWarning';
-import {
-  USER_ID,
-  getTodos,
-  deleteTodo,
-  createTodo,
-  updateTodo,
-} from './api/todos';
+import { USER_ID } from './constants';
+import { getTodos, deleteTodo, createTodo, updateTodo } from './api/todos';
 import { Todo } from './types/Todo';
 import { ErrorMessage } from './types/ErrorMessage';
 import { FilterStatus } from './types/FilterStatus';
@@ -29,7 +24,7 @@ export const App: React.FC = () => {
   useEffect(() => {
     inputRef.current?.focus();
     setErrorMessage(ErrorMessage.None);
-    getTodos()
+    getTodos(USER_ID)
       .then(setTodos)
       .catch(() => {
         setErrorMessage(ErrorMessage.LoadTodos);
@@ -186,10 +181,9 @@ export const App: React.FC = () => {
           {todos.length > 0 && (
             <button
               type="button"
-              className={`todoapp__toggle-all ${
-                isAllCompleted ? 'active' : ''
-              }`}
+              className={`todoapp__toggle-all ${isAllCompleted ? 'active' : ''}`}
               data-cy="ToggleAllButton"
+              aria-label="Toggle all todos"
               onClick={handleToggleAll}
             />
           )}
@@ -240,6 +234,7 @@ export const App: React.FC = () => {
           data-cy="HideErrorButton"
           type="button"
           className="delete"
+          aria-label="Hide error notification"
           onClick={() => setErrorMessage(ErrorMessage.None)}
         />
         {errorMessage}
