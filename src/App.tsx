@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/label-has-associated-control */
 /* eslint-disable jsx-a11y/control-has-associated-label */
 import React, { useState, useEffect, useRef } from 'react';
 import { UserWarning } from './UserWarning';
@@ -11,8 +10,9 @@ import {
 } from './api/todos';
 import { Todo } from './types/Todo';
 import { ErrorMessage } from './types/ErrorMessage';
-
-type FilterStatus = 'all' | 'active' | 'completed';
+import { FilterStatus } from './types/FilterStatus';
+import { TodoList } from './components/TodoList';
+import { Footer } from './components/Footer';
 
 export const App: React.FC = () => {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -23,8 +23,6 @@ export const App: React.FC = () => {
   const [loadingIds, setLoadingIds] = useState<number[]>([]);
   const [title, setTitle] = useState('');
   const [tempTodo, setTempTodo] = useState<Todo | null>(null);
-  const [editingTodo, setEditingTodo] = useState<number | null>(null);
-  const [editingTitle, setEditingTitle] = useState<string>('');
 
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -71,12 +69,32 @@ export const App: React.FC = () => {
   const handleToggle = (todo: Todo) => {
     setLoadingIds(prev => [...prev, todo.id]);
 
-    updateTodo(todo.id, {completed: !todo.completed})
+    updateTodo(todo.id, { completed: !todo.completed })
       .then(updatedTodo => {
-        setTodos(prev => prev.map(item => item.id === updatedTodo.id ? updatedTodo: item));
+        setTodos(prev =>
+          prev.map(item => (item.id === updatedTodo.id ? updatedTodo : item)),
+        );
       })
       .catch(() => {
         setErrorMessage(ErrorMessage.UpdateTodo);
+      })
+      .finally(() => {
+        setLoadingIds(prev => prev.filter(id => id !== todo.id));
+      });
+  };
+
+  const handleRename = (todo: Todo, newTitle: string) => {
+    setLoadingIds(prev => [...prev, todo.id]);
+
+    return updateTodo(todo.id, { title: newTitle })
+      .then(updatedTodo => {
+        setTodos(prev =>
+          prev.map(item => (item.id === updatedTodo.id ? updatedTodo : item)),
+        );
+      })
+      .catch(error => {
+        setErrorMessage(ErrorMessage.UpdateTodo);
+        throw error;
       })
       .finally(() => {
         setLoadingIds(prev => prev.filter(id => id !== todo.id));
@@ -150,49 +168,10 @@ export const App: React.FC = () => {
   const handleToggleAll = () => {
     if (isAllCompleted) {
       todos.forEach(todo => handleToggle(todo));
-    } else{
+    } else {
       todos.filter(todo => !todo.completed).forEach(todo => handleToggle(todo));
     }
   };
-
-  const handleStartEditing = (todo: Todo) => {
-    setEditingTodo(todo.id);
-    setEditingTitle(todo.title);
-  };
-
-  const handleSave = (todo:Todo) => {
-    const trimmedTitle = editingTitle.trim();
-
-    if(trimmedTitle === todo.title){
-      return setEditingTodo(null);
-    }
-
-    if(!trimmedTitle){
-      return handleDelete(todo.id);
-    }
-
-    setLoadingIds(prev => [...prev, todo.id]);
-
-    updateTodo(todo.id, ({title: trimmedTitle}))
-      .then(updatedTodo => {
-        setTodos(prevTodos => prevTodos.map(item => item.id === updatedTodo.id ? updatedTodo : item,),
-        );
-        setEditingTodo(null);
-      })
-      .catch(() => {
-        setErrorMessage(ErrorMessage.UpdateTodo);
-      })
-      .finally(() => {
-        setLoadingIds(prev => prev.filter((id => id !== todo.id)));
-      });
-  };
-
-  const handleKeyUp = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Escape') {
-      setEditingTodo(null);
-    }
-  };
-
 
   if (!USER_ID) {
     return <UserWarning />;
@@ -207,7 +186,9 @@ export const App: React.FC = () => {
           {todos.length > 0 && (
             <button
               type="button"
-              className={`todoapp__toggle-all ${isAllCompleted ? 'active': ''}`}
+              className={`todoapp__toggle-all ${
+                isAllCompleted ? 'active' : ''
+              }`}
               data-cy="ToggleAllButton"
               onClick={handleToggleAll}
             />
@@ -228,150 +209,24 @@ export const App: React.FC = () => {
         </header>
 
         {(todos.length > 0 || tempTodo) && (
-          <section className="todoapp__main" data-cy="TodoList">
-            {visibleTodos.map(todo => (
-              <div
-                key={todo.id}
-                data-cy="Todo"
-                className={`todo ${todo.completed ? 'completed' : ''}`}
-              >
-                <label className="todo__status-label">
-                  <input
-                    data-cy="TodoStatus"
-                    type="checkbox"
-                    className="todo__status"
-                    checked={todo.completed}
-                    onChange={() => handleToggle(todo)}
-                  />
-                </label>
-
-                {editingTodo === todo.id ?
-                  <form
-                    onSubmit = {event => {
-                      event.preventDefault();
-                      handleSave(todo);
-                    }}>
-                    <input data-cy="TodoTitleField"
-                      type="text" className="todo__title-field"
-                      value = {editingTitle}
-                      onKeyUp ={handleKeyUp}
-                      onBlur = {() => handleSave(todo)}
-                      onChange = {(event) => setEditingTitle(event.target.value)}
-                      autoFocus
-                    />
-                  </form> :
-                  <>
-                    <span data-cy="TodoTitle" className="todo__title"
-                      onDoubleClick = { () => handleStartEditing(todo)}>
-                      {todo.title}
-                    </span>
-
-                    <button
-                      type="button"
-                      className="todo__remove"
-                      data-cy="TodoDelete"
-                      onClick={() => handleDelete(todo.id)}
-                    >
-                      ×
-                    </button>
-                  </>
-                }
-
-                <div
-                  data-cy="TodoLoader"
-                  className={`modal overlay ${
-                    loadingIds.includes(todo.id) ? 'is-active' : ''
-                  }`}
-                >
-                  {/* eslint-disable-next-line max-len */}
-                  <div className="modal-background has-background-white-ter" />
-                  <div className="loader" />
-                </div>
-              </div>
-            ))}
-
-            {tempTodo && (
-              <div data-cy="Todo" className="todo">
-                <label className="todo__status-label">
-                  <input
-                    data-cy="TodoStatus"
-                    type="checkbox"
-                    className="todo__status"
-                    readOnly
-                  />
-                </label>
-
-                <span data-cy="TodoTitle" className="todo__title">
-                  {tempTodo.title}
-                </span>
-
-                <button
-                  type="button"
-                  className="todo__remove"
-                  data-cy="TodoDelete"
-                >
-                  ×
-                </button>
-
-                <div data-cy="TodoLoader" className="modal overlay is-active">
-                  {/* eslint-disable-next-line max-len */}
-                  <div className="modal-background has-background-white-ter" />
-                  <div className="loader" />
-                </div>
-              </div>
-            )}
-          </section>
+          <TodoList
+            todos={visibleTodos}
+            tempTodo={tempTodo}
+            loadingIds={loadingIds}
+            onDelete={handleDelete}
+            onToggle={handleToggle}
+            onRename={handleRename}
+          />
         )}
 
         {todos.length > 0 && (
-          <footer className="todoapp__footer" data-cy="Footer">
-            <span className="todo-count" data-cy="TodosCounter">
-              {activeTodos} items left
-            </span>
-
-            <nav className="filter" data-cy="Filter">
-              <a
-                href="#/"
-                className={`filter__link ${filter === 'all' ? 'selected' : ''}`}
-                data-cy="FilterLinkAll"
-                onClick={() => setFilter('all')}
-              >
-                All
-              </a>
-
-              <a
-                href="#/active"
-                className={`filter__link ${
-                  filter === 'active' ? 'selected' : ''
-                }`}
-                data-cy="FilterLinkActive"
-                onClick={() => setFilter('active')}
-              >
-                Active
-              </a>
-
-              <a
-                href="#/completed"
-                className={`filter__link ${
-                  filter === 'completed' ? 'selected' : ''
-                }`}
-                data-cy="FilterLinkCompleted"
-                onClick={() => setFilter('completed')}
-              >
-                Completed
-              </a>
-            </nav>
-
-            <button
-              type="button"
-              className="todoapp__clear-completed"
-              data-cy="ClearCompletedButton"
-              disabled={completedTodos.length === 0}
-              onClick={handleClearCompleted}
-            >
-              Clear completed
-            </button>
-          </footer>
+          <Footer
+            activeTodosCount={activeTodos}
+            completedTodosCount={completedTodos.length}
+            filter={filter}
+            onFilterChange={setFilter}
+            onClearCompleted={handleClearCompleted}
+          />
         )}
       </div>
 
