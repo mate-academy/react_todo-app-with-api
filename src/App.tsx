@@ -1,26 +1,86 @@
-/* eslint-disable max-len */
-/* eslint-disable jsx-a11y/control-has-associated-label */
 import React from 'react';
 import { UserWarning } from './UserWarning';
-
-const USER_ID = 0;
+import { USER_ID } from './api/todos';
+import { ErrorNotification } from './components/ErrorNotification';
+import { Footer } from './components/Footer';
+import { Header } from './components/Header';
+import { TodoItem } from './components/TodoItem';
+import { useApp } from './hooks/useApp';
+import { ErrorType } from './types/ErrorType';
 
 export const App: React.FC = () => {
+  const {
+    todos,
+    error,
+    setError,
+    filter,
+    setFilter,
+    newTitle,
+    setNewTitle,
+    loading,
+    processingIds,
+    inputRef,
+    visibleTodos,
+    activeCount,
+    hasCompleted,
+    hasTodos,
+    handleSubmit,
+    handleDelete,
+    handleToggle,
+    handleToggleAll,
+    handleClearCompleted,
+    handleRename,
+  } = useApp();
+
   if (!USER_ID) {
     return <UserWarning />;
   }
 
   return (
-    <section className="section container">
-      <p className="title is-4">
-        Copy all you need from the prev task:
-        <br />
-        <a href="https://github.com/mate-academy/react_todo-app-add-and-delete#react-todo-app-add-and-delete">
-          React Todo App - Add and Delete
-        </a>
-      </p>
+    <div className="todoapp">
+      <h1 className="todoapp__title">todos</h1>
 
-      <p className="subtitle">Styles are already copied</p>
-    </section>
+      <div className="todoapp__content">
+        <Header
+          todos={todos}
+          inputRef={inputRef}
+          title={newTitle}
+          isLoading={loading}
+          onTitleChange={setNewTitle}
+          onSubmit={handleSubmit}
+          onToggleAll={handleToggleAll}
+        />
+
+        {!!visibleTodos.length && (
+          <section className="todoapp__main" data-cy="TodoList">
+            {visibleTodos.map(todo => (
+              <TodoItem
+                key={todo.id}
+                todo={todo}
+                isProcessing={processingIds.includes(todo.id)}
+                onToggle={handleToggle}
+                onDelete={handleDelete}
+                onRename={handleRename}
+              />
+            ))}
+          </section>
+        )}
+
+        {hasTodos && (
+          <Footer
+            activeCount={activeCount}
+            filter={filter}
+            hasCompleted={hasCompleted}
+            onFilterChange={setFilter}
+            onClearCompleted={handleClearCompleted}
+          />
+        )}
+      </div>
+
+      <ErrorNotification
+        error={error}
+        onClose={() => setError(ErrorType.None)}
+      />
+    </div>
   );
 };
